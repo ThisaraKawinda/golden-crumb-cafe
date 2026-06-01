@@ -4,6 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>The Golden Crumb Café</title>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-2SK152W18T"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-2SK152W18T');
+  </script>
   <link rel="stylesheet" href="style.css" />
   <style>
     /* ── HERO ── */
@@ -483,5 +491,25 @@
   </footer>
 
   <script src="main.js"></script>
+  <script>
+    // GA4 Event: track CTA button clicks
+    document.querySelectorAll('.btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        gtag('event', 'cta_click', {
+          event_category: 'Engagement',
+          event_label: this.textContent.trim(),
+          page_location: window.location.href
+        });
+      });
+    });
+
+    // GA4 Event: track menu link click
+    document.querySelector('a[href="menu.html"]')?.addEventListener('click', () => {
+      gtag('event', 'menu_view', {
+        event_category: 'Navigation',
+        event_label: 'View Menu Button'
+      });
+    });
+  </script>
 </body>
 </html>

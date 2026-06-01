@@ -4,6 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Contact — The Golden Crumb Café</title>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-2SK152W18T"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-2SK152W18T');
+  </script>
   <link rel="stylesheet" href="style.css" />
   <style>
     /* ── CONTACT LAYOUT ── */
@@ -417,6 +425,13 @@
       if (results.every(Boolean)) {
         document.getElementById('contactForm').style.display = 'none';
         document.getElementById('successMsg').style.display = 'block';
+
+        // GA4 Event: form submission = lead generated
+        gtag('event', 'generate_lead', {
+          event_category: 'Contact',
+          event_label: document.getElementById('subject').value,
+          value: 1
+        });
       }
     }
 
@@ -427,6 +442,12 @@
         el.classList.remove('error');
         document.getElementById(id + 'Err')?.classList.remove('show');
       });
+    });
+
+    // GA4 Event: contact page visit (high-intent signal)
+    gtag('event', 'contact_page_view', {
+      event_category: 'Engagement',
+      event_label: 'Contact Page'
     });
   </script>
 </body>
