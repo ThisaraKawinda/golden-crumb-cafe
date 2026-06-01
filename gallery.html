@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gallery — The Golden Crumb Café</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* ── GALLERY FILTERS ── */
+    .gallery-filters {
+      display: flex;
+      gap: 0.75rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 3rem;
+    }
+
+    .gal-btn {
+      padding: 0.55rem 1.4rem;
+      border: 1.5px solid var(--border);
+      border-radius: 2px;
+      background: transparent;
+      color: var(--text-mid);
+      font-family: 'Lato', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .gal-btn.active,
+    .gal-btn:hover {
+      background: var(--terracotta);
+      border-color: var(--terracotta);
+      color: #fff;
+    }
+
+    /* ── MASONRY GRID ── */
+    .gallery-grid {
+      columns: 3;
+      column-gap: 1.2rem;
+    }
+
+    .gallery-item {
+      break-inside: avoid;
+      margin-bottom: 1.2rem;
+      border-radius: 4px;
+      overflow: hidden;
+      cursor: pointer;
+      position: relative;
+      background: var(--warm-white);
+      border: 1px solid var(--border);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .gallery-item:hover {
+      transform: scale(1.02);
+      box-shadow: 0 12px 30px var(--shadow);
+      z-index: 2;
+    }
+
+    .gallery-item-inner {
+      aspect-ratio: var(--ratio, 1/1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(3rem, 6vw, 6rem);
+      transition: transform 0.4s ease;
+    }
+
+    .gallery-item:hover .gallery-item-inner { transform: scale(1.06); }
+
+    .gallery-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(59,35,20,0.85) 0%, transparent 50%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      display: flex;
+      align-items: flex-end;
+      padding: 1.2rem;
+    }
+
+    .gallery-item:hover .gallery-overlay { opacity: 1; }
+
+    .gallery-caption {
+      color: #fff;
+    }
+
+    .gallery-caption strong {
+      display: block;
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .gallery-caption span {
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.65);
+    }
+
+    .gallery-item.hidden { display: none; }
+
+    /* ── LIGHTBOX ── */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(28,16,8,0.93);
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      backdrop-filter: blur(6px);
+    }
+
+    .lightbox.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .lightbox-content {
+      max-width: 700px;
+      width: 90%;
+      text-align: center;
+      transform: scale(0.9);
+      transition: transform 0.3s ease;
+    }
+
+    .lightbox.open .lightbox-content { transform: scale(1); }
+
+    .lightbox-emoji {
+      font-size: clamp(8rem, 20vw, 14rem);
+      display: block;
+      margin-bottom: 1.5rem;
+      animation: floatLB 4s ease-in-out infinite;
+    }
+
+    @keyframes floatLB {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-12px); }
+    }
+
+    .lightbox-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--cream);
+      margin-bottom: 0.5rem;
+    }
+
+    .lightbox-desc {
+      color: rgba(253,246,236,0.6);
+      font-size: 0.95rem;
+      line-height: 1.7;
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: 1.5rem; right: 2rem;
+      background: none;
+      border: 1px solid rgba(255,255,255,0.2);
+      color: rgba(255,255,255,0.7);
+      font-size: 1.4rem;
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .lightbox-close:hover {
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+    }
+
+    .lightbox-nav {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+
+    .lightbox-nav button {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: rgba(255,255,255,0.8);
+      padding: 0.6rem 1.4rem;
+      border-radius: 2px;
+      cursor: pointer;
+      font-family: 'Lato', sans-serif;
+      font-size: 0.82rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      transition: all 0.2s;
+    }
+
+    .lightbox-nav button:hover {
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+    }
+
+    /* BG COLORS */
+    .bg-1 { background: linear-gradient(135deg, #e8c99a, #c4945a); }
+    .bg-2 { background: linear-gradient(135deg, #8a9e7e, #6b7f61); }
+    .bg-3 { background: linear-gradient(135deg, #c1603f, #a04832); }
+    .bg-4 { background: linear-gradient(135deg, #d4a843, #b8872b); }
+    .bg-5 { background: linear-gradient(135deg, #7c4a2d, #5a3520); }
+    .bg-6 { background: linear-gradient(135deg, #c49a6c, #a07845); }
+
+    @media (max-width: 900px) { .gallery-grid { columns: 2; } }
+    @media (max-width: 500px) { .gallery-grid { columns: 1; } }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar scrolled">
+    <a href="index.html" class="nav-logo">☕ Golden <span>Crumb</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="menu.html">Menu</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="gallery.html">Gallery</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+    <button class="hamburger" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- PAGE HERO -->
+  <div class="page-hero">
+    <h1 class="fade-up">Gallery</h1>
+    <p class="fade-up delay-1">A glimpse into our world — click any photo to explore.</p>
+  </div>
+
+  <!-- GALLERY -->
+  <section>
+    <!-- Filters -->
+    <div class="gallery-filters">
+      <button class="gal-btn active" data-gfilter="all">All</button>
+      <button class="gal-btn" data-gfilter="food">Food</button>
+      <button class="gal-btn" data-gfilter="drinks">Drinks</button>
+      <button class="gal-btn" data-gfilter="ambiance">Ambiance</button>
+    </div>
+
+    <!-- Masonry Grid -->
+    <div class="gallery-grid">
+
+      <div class="gallery-item reveal" data-gcat="food" data-title="Almond Croissant" data-desc="Our signature morning pastry, laminated over two days and filled with house-made frangipane." style="--ratio:3/4">
+        <div class="gallery-item-inner bg-1">🥐</div>
+        <div class="gallery-overlay"><div class="gallery-caption"><strong>Almond Croissant</strong><span>Bakery</span></div></div>
+      </div>
+
+      <div class="gallery-item reveal" data-gcat="ambiance" data-title="Morning Light" data-desc="The golden hour when the café is quiet and the smell of fresh bread fills the air." style="--ratio:1/1">
+        <div class="gallery-item-inner bg-5">🌅</div>
+        <div class="gallery-overlay"><div class="gallery-caption"><strong>Morning Light</strong><span>Ambiance</span></div></div>
+      </div>
+
+      <div class="gallery-item reveal" data-gcat="drinks" data-title="Cardamom Latte" data-desc="Our newest signature drink — espresso, steamed oat milk, and fragrant cardamom spice." style="--ratio:2/3">
+        <div class="gallery-item-inner bg-3">☕</div>
+        <div class="gallery-overlay"><div class="gallery-caption"><strong>Cardamom Latte</strong><span>Hot Drinks</span></div></div>
+      </div>
+
+      <div class="gallery-item reveal" data-gcat="food" data-title="Avocado Toast" data-desc="Sourdough, smashed avocado, cherry tomatoes, a perfectly poached egg, and chilli flakes." style="--ratio:1/1">
+        <div class="gallery-item-inner bg-2">🥑</div>
+        <div class="gallery-overlay"><div class="gallery-caption"><strong>Avocado Toast</strong><span>Brunch</span></div></div>
+      </div>
+
+      <div class="gallery-item reveal" data-gcat="food" data-title="Basque Cheesecake" data-desc="Our most requested dessert. Caramelised, creamy, and slightly warm at the centre." style="--ratio:3/4">
+        <div class="gallery-item-inner bg-4">🍰</div>
+        <div class="gallery-overlay"><div class="gallery-caption"><strong>Basque Cheesecake</strong><span>Desserts</span></div></div>
+      </div>
+
+      <div class="gallery-item reveal" data-gcat="ambiance" data-title="Our Corner Table" data-desc="The best seat in the house on a rainy Saturday morning, with a good book and a flat white." style="--ratio:2/3">
+        <div class="gallery-item-inner bg-6">🪴</div>
+        <div class="gallery-overlay"><div class="gallery-caption"><strong>Our Corner Table</strong><span>Ambiance</span></div></div>
+      </div>
+
+      <div class="gallery-item reveal" data-gcat="drinks" data-title="Iced Brown Sugar Latte" data-desc="Espresso, cold oat milk, and brown sugar syrup — our most Instagram-worthy cold drink." style="--ratio:1/1">
+        <div class="gallery-item-inner bg-1">🧋</div>
+        <div class="gallery-overlay"><div class="gallery-caption"><strong>Iced Brown Sugar Latte</strong><span>Cold Drinks</span></div></div>
+      </div>
+
+      <div class="gallery-item reveal" data-gcat="food" data-title="Cinnamon Knots" data-desc="Baked fresh each morning. Soft, buttery, with a cream cheese glaze that shouldn't be legal." style="--ratio:4/3">
+        <div class="gallery-item-inner bg-3">🧁</div>
+        <div class="gallery-overlay"><div class="gallery-caption"><strong>Cinnamon Knots</strong><span>Bakery</span></div></div>
+      </div>
+
+      <div class="gallery-item reveal" data-gcat="ambiance" data-title="The Kitchen" data-desc="Where the magic happens before sunrise — our team hard at work while the city still sleeps." style="--ratio:3/4">
+        <div class="gallery-item-inner bg-5">👩‍🍳</div>
+        <div class="gallery-overlay"><div class="gallery-caption"><strong>The Kitchen</strong><span>Behind the scenes</span></div></div>
+      </div>
+
+      <div class="gallery-item reveal" data-gcat="drinks" data-title="Matcha Latte" data-desc="Ceremonial grade matcha whisked to perfection, with steamed oat milk and a dusting of matcha powder." style="--ratio:2/3">
+        <div class="gallery-item-inner bg-2">🍵</div>
+        <div class="gallery-overlay"><div class="gallery-caption"><strong>Matcha Latte</strong><span>Hot Drinks</span></div></div>
+      </div>
+
+      <div class="gallery-item reveal" data-gcat="food" data-title="Sourdough Loaf" data-desc="Cold-fermented for 48 hours. Crusty outside, cloud-soft inside. Whole loaves available daily." style="--ratio:1/1">
+        <div class="gallery-item-inner bg-4">🍞</div>
+        <div class="gallery-overlay"><div class="gallery-caption"><strong>Sourdough Loaf</strong><span>Bakery</span></div></div>
+      </div>
+
+      <div class="gallery-item reveal" data-gcat="ambiance" data-title="Weekend Brunch" data-desc="Saturday at Golden Crumb — a full house, good conversation, and the smell of fresh pastries." style="--ratio:4/3">
+        <div class="gallery-item-inner bg-6">🌿</div>
+        <div class="gallery-overlay"><div class="gallery-caption"><strong>Weekend Brunch</strong><span>Ambiance</span></div></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- LIGHTBOX -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+    <button class="lightbox-close" id="lightboxClose" aria-label="Close">✕</button>
+    <div class="lightbox-content">
+      <span class="lightbox-emoji" id="lightboxEmoji">🥐</span>
+      <div class="lightbox-title" id="lightboxTitle">Almond Croissant</div>
+      <p class="lightbox-desc" id="lightboxDesc">Description here.</p>
+      <div class="lightbox-nav">
+        <button id="lightboxPrev">← Previous</button>
+        <button id="lightboxNext">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-grid">
+      <div>
+        <div class="footer-logo">☕ Golden <span>Crumb</span></div>
+        <p class="footer-tagline">A cosy café and bakery in the heart of Colombo, open every day from 7 am to 8 pm.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Pages</h4>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="menu.html">Menu</a></li>
+          <li><a href="about.html">About Us</a></li>
+          <li><a href="gallery.html">Gallery</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Hours</h4>
+        <ul>
+          <li><a>Mon – Fri: 7am – 8pm</a></li>
+          <li><a>Saturday: 7am – 9pm</a></li>
+          <li><a>Sunday: 8am – 6pm</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 The Golden Crumb Café. All rights reserved.</span>
+      <span>Made with ☕ & 🥐</span>
+    </div>
+  </footer>
+
+  <script src="main.js"></script>
+  <script>
+    // ── Gallery Filter ────────────────────────────────────────────────────────
+    const galBtns  = document.querySelectorAll('.gal-btn');
+    const galItems = document.querySelectorAll('.gallery-item');
+
+    galBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        galBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const f = btn.dataset.gfilter;
+        galItems.forEach(item => {
+          item.classList.toggle('hidden', f !== 'all' && item.dataset.gcat !== f);
+        });
+      });
+    });
+
+    // ── Lightbox ──────────────────────────────────────────────────────────────
+    const lightbox     = document.getElementById('lightbox');
+    const lbEmoji      = document.getElementById('lightboxEmoji');
+    const lbTitle      = document.getElementById('lightboxTitle');
+    const lbDesc       = document.getElementById('lightboxDesc');
+    const lbClose      = document.getElementById('lightboxClose');
+    const lbPrev       = document.getElementById('lightboxPrev');
+    const lbNext       = document.getElementById('lightboxNext');
+
+    let currentIndex = 0;
+    let visibleItems = [];
+
+    function openLightbox(index) {
+      visibleItems = [...document.querySelectorAll('.gallery-item:not(.hidden)')];
+      currentIndex = index;
+      updateLightbox();
+      lightbox.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function updateLightbox() {
+      const item  = visibleItems[currentIndex];
+      const emoji = item.querySelector('.gallery-item-inner').textContent.trim();
+      lbEmoji.textContent = emoji;
+      lbTitle.textContent = item.dataset.title || '';
+      lbDesc.textContent  = item.dataset.desc  || '';
+    }
+
+    function closeLightbox() {
+      lightbox.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    galItems.forEach((item, i) => {
+      item.addEventListener('click', () => {
+        visibleItems = [...document.querySelectorAll('.gallery-item:not(.hidden)')];
+        const vi = visibleItems.indexOf(item);
+        openLightbox(vi);
+      });
+    });
+
+    lbClose.addEventListener('click', closeLightbox);
+    lightbox.addEventListener('click', e => { if (e.target === lightbox) closeLightbox(); });
+
+    lbNext.addEventListener('click', () => {
+      currentIndex = (currentIndex + 1) % visibleItems.length;
+      updateLightbox();
+    });
+
+    lbPrev.addEventListener('click', () => {
+      currentIndex = (currentIndex - 1 + visibleItems.length) % visibleItems.length;
+      updateLightbox();
+    });
+
+    document.addEventListener('keydown', e => {
+      if (!lightbox.classList.contains('open')) return;
+      if (e.key === 'Escape')      closeLightbox();
+      if (e.key === 'ArrowRight') { currentIndex = (currentIndex + 1) % visibleItems.length; updateLightbox(); }
+      if (e.key === 'ArrowLeft')  { currentIndex = (currentIndex - 1 + visibleItems.length) % visibleItems.length; updateLightbox(); }
+    });
+  </script>
+</body>
+</html>

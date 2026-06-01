@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Golden Crumb Café</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+      background: var(--brown-dark);
+      padding: 0 5%;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background: 
+        radial-gradient(ellipse 80% 60% at 70% 50%, rgba(196,154,108,0.18) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 80% at 20% 80%, rgba(193,96,63,0.12) 0%, transparent 60%);
+    }
+
+    .hero-pattern {
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23c49a6c' fill-opacity='0.04'%3E%3Cpath d='M40 0C40 0 55 15 55 40S40 80 40 80 25 65 25 40 40 0 40 0z'/%3E%3C/g%3E%3C/svg%3E");
+      opacity: 0.6;
+    }
+
+    .hero-content {
+      position: relative;
+      max-width: 680px;
+      z-index: 2;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      border: 1px solid rgba(212,168,67,0.4);
+      padding: 0.4rem 1rem;
+      border-radius: 2px;
+      margin-bottom: 1.8rem;
+    }
+
+    .hero-title {
+      font-size: clamp(3rem, 7vw, 5.5rem);
+      font-weight: 700;
+      color: var(--cream);
+      line-height: 1.08;
+      margin-bottom: 1.4rem;
+    }
+
+    .hero-title em {
+      font-style: italic;
+      color: var(--terracotta-light);
+    }
+
+    .hero-desc {
+      font-size: 1.1rem;
+      color: rgba(253,246,236,0.65);
+      line-height: 1.85;
+      max-width: 480px;
+      margin-bottom: 2.5rem;
+    }
+
+    .hero-btns {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .hero-scroll {
+      position: absolute;
+      bottom: 2.5rem;
+      left: 5%;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      color: rgba(253,246,236,0.4);
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      z-index: 2;
+    }
+
+    .hero-scroll-line {
+      width: 40px; height: 1px;
+      background: rgba(253,246,236,0.3);
+    }
+
+    .hero-visual {
+      position: absolute;
+      right: -2%;
+      top: 50%;
+      transform: translateY(-50%);
+      width: min(480px, 44vw);
+      height: min(480px, 44vw);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(196,154,108,0.25) 0%, rgba(124,74,45,0.1) 60%, transparent 80%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1;
+    }
+
+    .hero-circle {
+      width: 85%;
+      height: 85%;
+      border-radius: 50%;
+      border: 1px solid rgba(196,154,108,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(6rem, 14vw, 11rem);
+      animation: float 6s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-18px); }
+    }
+
+    /* ── DAILY SPECIALS ── */
+    .specials { background: var(--warm-white); }
+
+    .specials-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 3rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .specials-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.8rem;
+    }
+
+    .special-card {
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .special-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 16px 40px var(--shadow);
+    }
+
+    .special-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--terracotta);
+    }
+
+    .special-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-light);
+      margin-bottom: 0.6rem;
+    }
+
+    .special-emoji { font-size: 2.4rem; margin-bottom: 1rem; }
+
+    .special-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .special-desc {
+      font-size: 0.88rem;
+      color: var(--text-light);
+      line-height: 1.7;
+      margin-bottom: 1.2rem;
+    }
+
+    .special-price {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--terracotta);
+    }
+
+    .today-badge {
+      position: absolute;
+      top: 1.2rem; right: 1.2rem;
+      background: var(--gold);
+      color: var(--brown-dark);
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.6rem;
+      border-radius: 2px;
+    }
+
+    /* ── ABOUT TEASER ── */
+    .about-teaser {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6rem;
+      align-items: center;
+    }
+
+    .about-visual {
+      position: relative;
+    }
+
+    .about-img-box {
+      width: 100%;
+      aspect-ratio: 4/5;
+      background: var(--brown-light);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 7rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .about-img-box::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.08) 0%, transparent 60%);
+    }
+
+    .about-accent {
+      position: absolute;
+      bottom: -1.5rem;
+      right: -1.5rem;
+      width: 60%;
+      aspect-ratio: 1;
+      border: 3px solid var(--terracotta);
+      border-radius: 4px;
+      z-index: -1;
+    }
+
+    .about-stat-row {
+      display: flex;
+      gap: 2.5rem;
+      margin-top: 2rem;
+    }
+
+    .about-stat strong {
+      display: block;
+      font-family: 'Playfair Display', serif;
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--terracotta);
+    }
+
+    .about-stat span {
+      font-size: 0.82rem;
+      color: var(--text-light);
+      letter-spacing: 0.05em;
+    }
+
+    /* ── CTA BANNER ── */
+    .cta-banner {
+      background: var(--terracotta);
+      padding: 5rem 5%;
+      text-align: center;
+    }
+
+    .cta-banner h2 {
+      font-size: clamp(2rem, 4vw, 3rem);
+      color: #fff;
+      margin-bottom: 0.75rem;
+    }
+
+    .cta-banner p {
+      color: rgba(255,255,255,0.8);
+      font-size: 1.05rem;
+      margin-bottom: 2rem;
+    }
+
+    .btn-white {
+      background: #fff;
+      color: var(--terracotta);
+      border-color: #fff;
+    }
+
+    .btn-white:hover {
+      background: var(--cream);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+    }
+
+    @media (max-width: 900px) {
+      .specials-grid { grid-template-columns: 1fr 1fr; }
+      .about-teaser  { grid-template-columns: 1fr; gap: 3rem; }
+      .hero-visual   { display: none; }
+    }
+
+    @media (max-width: 600px) {
+      .specials-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <a href="index.html" class="nav-logo">☕ Golden <span>Crumb</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="menu.html">Menu</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="gallery.html">Gallery</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+    <button class="hamburger" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-pattern"></div>
+
+    <div class="hero-content">
+      <div class="hero-badge fade-up">Est. 2018 · Colombo, Sri Lanka</div>
+      <h1 class="hero-title fade-up delay-1">
+        Where Every Bite<br/>Feels Like <em>Home</em>
+      </h1>
+      <p class="hero-desc fade-up delay-2">
+        Freshly baked pastries, artisan coffee, and warm smiles — every single morning. 
+        Come as you are, stay as long as you like.
+      </p>
+      <div class="hero-btns fade-up delay-3">
+        <a href="menu.html" class="btn btn-primary">View Our Menu</a>
+        <a href="contact.html" class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,0.5);">Find Us</a>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="hero-circle">🥐</div>
+    </div>
+
+    <div class="hero-scroll">
+      <div class="hero-scroll-line"></div>
+      Scroll to explore
+    </div>
+  </section>
+
+  <!-- TODAY'S SPECIALS -->
+  <section class="specials">
+    <div class="specials-header">
+      <div>
+        <p class="section-label">Fresh Today</p>
+        <h2 class="section-title" style="margin-bottom:0">Today's Specials</h2>
+      </div>
+      <a href="menu.html" class="btn btn-outline">Full Menu →</a>
+    </div>
+
+    <div class="specials-grid">
+
+      <div class="special-card reveal">
+        <div class="today-badge">⭐ Chef's Pick</div>
+        <div class="special-tag">Bakery</div>
+        <div class="special-emoji">🥐</div>
+        <div class="special-name">Almond Croissant</div>
+        <p class="special-desc">Buttery layers, frangipane filling, toasted almond flakes, dusted with powdered sugar.</p>
+        <div class="special-price">LKR 480</div>
+      </div>
+
+      <div class="special-card reveal">
+        <div class="special-tag">Hot Drinks</div>
+        <div class="special-emoji">☕</div>
+        <div class="special-name">Cardamom Latte</div>
+        <p class="special-desc">Double-shot espresso with steamed oat milk and a hint of aromatic cardamom spice.</p>
+        <div class="special-price">LKR 620</div>
+      </div>
+
+      <div class="special-card reveal">
+        <div class="special-tag">Brunch</div>
+        <div class="special-emoji">🍳</div>
+        <div class="special-name">Avocado Toast</div>
+        <p class="special-desc">Sourdough, smashed avocado, cherry tomatoes, poached egg, and chilli flakes.</p>
+        <div class="special-price">LKR 890</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ABOUT TEASER -->
+  <section>
+    <div class="about-teaser">
+      <div class="about-visual reveal">
+        <div class="about-img-box">🫖</div>
+        <div class="about-accent"></div>
+      </div>
+      <div class="reveal">
+        <p class="section-label">Our Story</p>
+        <h2 class="section-title">A Little Café<br/>With a Big Heart</h2>
+        <div class="section-divider"></div>
+        <p class="section-subtitle">
+          Golden Crumb started in a tiny kitchen in 2018 with one oven, one dream, and 
+          a whole lot of butter. Today we're a cosy corner where neighbours become 
+          friends and every pastry is made from scratch.
+        </p>
+        <div class="about-stat-row">
+          <div class="about-stat">
+            <strong>42+</strong>
+            <span>Menu items</span>
+          </div>
+          <div class="about-stat">
+            <strong>7</strong>
+            <span>Years baking</span>
+          </div>
+          <div class="about-stat">
+            <strong>100%</strong>
+            <span>From scratch</span>
+          </div>
+        </div>
+        <br/>
+        <a href="about.html" class="btn btn-primary">Our Full Story →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA BANNER -->
+  <section class="cta-banner">
+    <h2 class="fade-up">Reserve Your Table</h2>
+    <p class="fade-up delay-1">Walk-ins always welcome, but reservations guarantee your favourite spot.</p>
+    <a href="contact.html" class="btn btn-white">Get in Touch →</a>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-grid">
+      <div>
+        <div class="footer-logo">☕ Golden <span>Crumb</span></div>
+        <p class="footer-tagline">A cosy café and bakery in the heart of Colombo, open every day from 7 am to 8 pm.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Pages</h4>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="menu.html">Menu</a></li>
+          <li><a href="about.html">About Us</a></li>
+          <li><a href="gallery.html">Gallery</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Hours</h4>
+        <ul>
+          <li><a>Mon – Fri: 7am – 8pm</a></li>
+          <li><a>Saturday: 7am – 9pm</a></li>
+          <li><a>Sunday: 8am – 6pm</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 The Golden Crumb Café. All rights reserved.</span>
+      <span>Made with ☕ & 🥐</span>
+    </div>
+  </footer>
+
+  <script src="main.js"></script>
+</body>
+</html>

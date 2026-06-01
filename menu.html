@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Menu — The Golden Crumb Café</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* ── FILTER TABS ── */
+    .menu-filters {
+      display: flex;
+      gap: 0.75rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 3.5rem;
+    }
+
+    .filter-btn {
+      padding: 0.6rem 1.6rem;
+      border: 1.5px solid var(--border);
+      border-radius: 2px;
+      background: transparent;
+      color: var(--text-mid);
+      font-family: 'Lato', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .filter-btn:hover,
+    .filter-btn.active {
+      background: var(--terracotta);
+      border-color: var(--terracotta);
+      color: #fff;
+    }
+
+    /* ── MENU CATEGORY ── */
+    .menu-category { margin-bottom: 4rem; }
+
+    .category-header {
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+      margin-bottom: 2rem;
+    }
+
+    .category-icon { font-size: 1.8rem; }
+
+    .category-title {
+      font-size: 1.6rem;
+      font-weight: 700;
+    }
+
+    .category-line {
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ── MENU GRID ── */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.4rem;
+    }
+
+    .menu-item {
+      background: var(--warm-white);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1.5rem;
+      display: flex;
+      gap: 1.2rem;
+      align-items: flex-start;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .menu-item:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 30px var(--shadow);
+    }
+
+    .item-emoji {
+      font-size: 2rem;
+      flex-shrink: 0;
+      width: 3.2rem;
+      height: 3.2rem;
+      background: var(--cream);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .item-info { flex: 1; }
+
+    .item-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+    }
+
+    .item-desc {
+      font-size: 0.84rem;
+      color: var(--text-light);
+      line-height: 1.65;
+      margin-bottom: 0.75rem;
+    }
+
+    .item-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .item-price {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--terracotta);
+    }
+
+    .item-badge {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.2rem 0.55rem;
+      border-radius: 2px;
+    }
+
+    .badge-veg  { background: rgba(138,158,126,0.2); color: var(--sage); }
+    .badge-hot  { background: rgba(193,96,63,0.15);  color: var(--terracotta); }
+    .badge-new  { background: rgba(212,168,67,0.2);  color: #a07a1a; }
+
+    /* ── HIDDEN ITEMS (for filter) ── */
+    .menu-item.hidden { display: none; }
+
+    @media (max-width: 600px) {
+      .menu-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar scrolled">
+    <a href="index.html" class="nav-logo">☕ Golden <span>Crumb</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="menu.html">Menu</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="gallery.html">Gallery</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+    <button class="hamburger" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- PAGE HERO -->
+  <div class="page-hero">
+    <h1 class="fade-up">Our Menu</h1>
+    <p class="fade-up delay-1">Everything made fresh, every morning — no exceptions.</p>
+  </div>
+
+  <!-- MENU SECTION -->
+  <section>
+    <div style="text-align:center; margin-bottom:1rem;">
+      <p class="section-label">Browse by category</p>
+    </div>
+
+    <!-- FILTERS -->
+    <div class="menu-filters">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="drinks">Hot Drinks</button>
+      <button class="filter-btn" data-filter="cold">Cold Drinks</button>
+      <button class="filter-btn" data-filter="bakery">Bakery</button>
+      <button class="filter-btn" data-filter="brunch">Brunch</button>
+      <button class="filter-btn" data-filter="desserts">Desserts</button>
+    </div>
+
+    <!-- HOT DRINKS -->
+    <div class="menu-category" data-category="drinks">
+      <div class="category-header">
+        <span class="category-icon">☕</span>
+        <h2 class="category-title">Hot Drinks</h2>
+        <div class="category-line"></div>
+      </div>
+      <div class="menu-grid">
+        <div class="menu-item reveal" data-cat="drinks">
+          <div class="item-emoji">☕</div>
+          <div class="item-info">
+            <div class="item-name">Flat White</div>
+            <p class="item-desc">Double ristretto with velvety microfoam milk. The classic done right.</p>
+            <div class="item-footer">
+              <span class="item-price">LKR 520</span>
+              <span class="item-badge badge-hot">Bestseller</span>
+            </div>
+          </div>
+        </div>
+        <div class="menu-item reveal" data-cat="drinks">
+          <div class="item-emoji">🫖</div>
+          <div class="item-info">
+            <div class="item-name">Cardamom Latte</div>
+            <p class="item-desc">Double espresso, oat milk, and aromatic cardamom. Warm and soothing.</p>
+            <div class="item-footer">
+              <span class="item-price">LKR 620</span>
+              <span class="item-badge badge-new">New</span>
+            </div>
+          </div>
+        </div>
+        <div class="menu-item reveal" data-cat="drinks">
+          <div class="item-emoji">🍵</div>
+          <div class="item-info">
+            <div class="item-name">Matcha Latte</div>
+            <p class="item-desc">Ceremonial grade matcha whisked with steamed whole or oat milk.</p>
+            <div class="item-footer">
+              <span class="item-price">LKR 680</span>
+              <span class="item-badge badge-veg">Vegan opt.</span>
+            </div>
+          </div>
+        </div>
+        <div class="menu-item reveal" data-cat="drinks">
+          <div class="item-emoji">🍫</div>
+          <div class="item-info">
+            <div class="item-name">Belgian Hot Chocolate</div>
+            <p class="item-desc">Rich 70% Belgian cocoa, steamed milk, whipped cream, marshmallows.</p>
+            <div class="item-footer">
+              <span class="item-price">LKR 740</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COLD DRINKS -->
+    <div class="menu-category" data-category="cold">
+      <div class="category-header">
+        <span class="category-icon">🧊</span>
+        <h2 class="category-title">Cold Drinks</h2>
+        <div class="category-line"></div>
+      </div>
+      <div class="menu-grid">
+        <div class="menu-item reveal" data-cat="cold">
+          <div class="item-emoji">🧋</div>
+          <div class="item-info">
+            <div class="item-name">Iced Brown Sugar Latte</div>
+            <p class="item-desc">Espresso over ice with brown sugar syrup and cold oat milk.</p>
+            <div class="item-footer">
+              <span class="item-price">LKR 680</span>
+              <span class="item-badge badge-hot">Popular</span>
+            </div>
+          </div>
+        </div>
+        <div class="menu-item reveal" data-cat="cold">
+          <div class="item-emoji">🍋</div>
+          <div class="item-info">
+            <div class="item-name">Sparkling Lemonade</div>
+            <p class="item-desc">Fresh-squeezed lemons, cane sugar, sparkling water, and mint leaves.</p>
+            <div class="item-footer">
+              <span class="item-price">LKR 480</span>
+              <span class="item-badge badge-veg">Vegan</span>
+            </div>
+          </div>
+        </div>
+        <div class="menu-item reveal" data-cat="cold">
+          <div class="item-emoji">🍓</div>
+          <div class="item-info">
+            <div class="item-name">Berry Smoothie</div>
+            <p class="item-desc">Strawberry, raspberry, blueberry, banana, and Greek yogurt blended smooth.</p>
+            <div class="item-footer">
+              <span class="item-price">LKR 780</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BAKERY -->
+    <div class="menu-category" data-category="bakery">
+      <div class="category-header">
+        <span class="category-icon">🥐</span>
+        <h2 class="category-title">Bakery</h2>
+        <div class="category-line"></div>
+      </div>
+      <div class="menu-grid">
+        <div class="menu-item reveal" data-cat="bakery">
+          <div class="item-emoji">🥐</div>
+          <div class="item-info">
+            <div class="item-name">Almond Croissant</div>
+            <p class="item-desc">Buttery flaky layers with frangipane filling and toasted almonds.</p>
+            <div class="item-footer">
+              <span class="item-price">LKR 480</span>
+              <span class="item-badge badge-veg">Vegetarian</span>
+            </div>
+          </div>
+        </div>
+        <div class="menu-item reveal" data-cat="bakery">
+          <div class="item-emoji">🍞</div>
+          <div class="item-info">
+            <div class="item-name">Sourdough Loaf</div>
+            <p class="item-desc">48-hour cold-fermented sourdough. Whole loaf or sliced to order.</p>
+            <div class="item-footer">
+              <span class="item-price">LKR 1,200</span>
+            </div>
+          </div>
+        </div>
+        <div class="menu-item reveal" data-cat="bakery">
+          <div class="item-emoji">🧁</div>
+          <div class="item-info">
+            <div class="item-name">Cinnamon Knot</div>
+            <p class="item-desc">Soft enriched dough, brown butter, cinnamon sugar, cream cheese glaze.</p>
+            <div class="item-footer">
+              <span class="item-price">LKR 420</span>
+              <span class="item-badge badge-hot">Warm served</span>
+            </div>
+          </div>
+        </div>
+        <div class="menu-item reveal" data-cat="bakery">
+          <div class="item-emoji">🫐</div>
+          <div class="item-info">
+            <div class="item-name">Blueberry Scone</div>
+            <p class="item-desc">Crumbly buttermilk scone studded with fresh blueberries and lemon zest.</p>
+            <div class="item-footer">
+              <span class="item-price">LKR 380</span>
+              <span class="item-badge badge-veg">Vegetarian</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BRUNCH -->
+    <div class="menu-category" data-category="brunch">
+      <div class="category-header">
+        <span class="category-icon">🍳</span>
+        <h2 class="category-title">Brunch</h2>
+        <div class="category-line"></div>
+      </div>
+      <div class="menu-grid">
+        <div class="menu-item reveal" data-cat="brunch">
+          <div class="item-emoji">🥑</div>
+          <div class="item-info">
+            <div class="item-name">Avocado Toast</div>
+            <p class="item-desc">Sourdough, smashed avocado, cherry tomatoes, poached egg, chilli flakes.</p>
+            <div class="item-footer">
+              <span class="item-price">LKR 890</span>
+              <span class="item-badge badge-hot">Chef's Pick</span>
+            </div>
+          </div>
+        </div>
+        <div class="menu-item reveal" data-cat="brunch">
+          <div class="item-emoji">🥞</div>
+          <div class="item-info">
+            <div class="item-name">Ricotta Pancakes</div>
+            <p class="item-desc">Fluffy ricotta stack, seasonal fruit compote, maple syrup, dusted icing sugar.</p>
+            <div class="item-footer">
+              <span class="item-price">LKR 1,050</span>
+              <span class="item-badge badge-veg">Vegetarian</span>
+            </div>
+          </div>
+        </div>
+        <div class="menu-item reveal" data-cat="brunch">
+          <div class="item-emoji">🥚</div>
+          <div class="item-info">
+            <div class="item-name">Eggs Benedict</div>
+            <p class="item-desc">English muffin, smoked salmon, soft poached eggs, hollandaise sauce.</p>
+            <div class="item-footer">
+              <span class="item-price">LKR 1,250</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DESSERTS -->
+    <div class="menu-category" data-category="desserts">
+      <div class="category-header">
+        <span class="category-icon">🍰</span>
+        <h2 class="category-title">Desserts</h2>
+        <div class="category-line"></div>
+      </div>
+      <div class="menu-grid">
+        <div class="menu-item reveal" data-cat="desserts">
+          <div class="item-emoji">🍰</div>
+          <div class="item-info">
+            <div class="item-name">Basque Cheesecake</div>
+            <p class="item-desc">Creamy burnt cheesecake with a caramelised top. Served slightly warm.</p>
+            <div class="item-footer">
+              <span class="item-price">LKR 780</span>
+              <span class="item-badge badge-hot">Bestseller</span>
+            </div>
+          </div>
+        </div>
+        <div class="menu-item reveal" data-cat="desserts">
+          <div class="item-emoji">🍮</div>
+          <div class="item-info">
+            <div class="item-name">Crème Brûlée</div>
+            <p class="item-desc">Silky vanilla custard beneath a perfectly torched caramel crust.</p>
+            <div class="item-footer">
+              <span class="item-price">LKR 720</span>
+              <span class="item-badge badge-veg">Vegetarian</span>
+            </div>
+          </div>
+        </div>
+        <div class="menu-item reveal" data-cat="desserts">
+          <div class="item-emoji">🍫</div>
+          <div class="item-info">
+            <div class="item-name">Dark Choc Brownie</div>
+            <p class="item-desc">Dense, fudgy 70% dark chocolate brownie with fleur de sel. Served warm.</p>
+            <div class="item-footer">
+              <span class="item-price">LKR 540</span>
+              <span class="item-badge badge-new">New</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-grid">
+      <div>
+        <div class="footer-logo">☕ Golden <span>Crumb</span></div>
+        <p class="footer-tagline">A cosy café and bakery in the heart of Colombo, open every day from 7 am to 8 pm.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Pages</h4>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="menu.html">Menu</a></li>
+          <li><a href="about.html">About Us</a></li>
+          <li><a href="gallery.html">Gallery</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Hours</h4>
+        <ul>
+          <li><a>Mon – Fri: 7am – 8pm</a></li>
+          <li><a>Saturday: 7am – 9pm</a></li>
+          <li><a>Sunday: 8am – 6pm</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 The Golden Crumb Café. All rights reserved.</span>
+      <span>Made with ☕ & 🥐</span>
+    </div>
+  </footer>
+
+  <script src="main.js"></script>
+  <script>
+    // ── Menu Filter JS ──────────────────────────────────────────────────────────
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const menuItems  = document.querySelectorAll('.menu-item');
+    const categories = document.querySelectorAll('.menu-category');
+
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        const filter = btn.dataset.filter;
+
+        // Show/hide items
+        menuItems.forEach(item => {
+          if (filter === 'all' || item.dataset.cat === filter) {
+            item.classList.remove('hidden');
+          } else {
+            item.classList.add('hidden');
+          }
+        });
+
+        // Show/hide category headers
+        categories.forEach(cat => {
+          const catName = cat.dataset.category;
+          if (filter === 'all' || catName === filter) {
+            cat.style.display = '';
+          } else {
+            cat.style.display = 'none';
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>
